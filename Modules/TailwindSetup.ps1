@@ -2,7 +2,8 @@ function Start-TailwindSetup {
     $confirmMsg = if ($script:isEnglish) { "Installing Tailwind workspace... Click OK to continue. Fill the waiting time with the remembrance of Allah." } else { "جاري تثبيت بيئة العمل… اضغط موافق للمتابعة، واملأ وقت الانتظار بذكر الله واستغفر الله، ففيهما أجر عظيم" }
     $msgResult = Show-ConfirmDialog $confirmMsg
     if ($msgResult -ne "OK") {
-        Write-Host " SULAIMAN SHO تم إلغاء العملية بناء على طلبك تحياتي لك " -ForegroundColor Yellow
+        $cancelMsg = if ($script:isEnglish) { "Process cancelled as requested.`nGreetings, SULAIMAN SHO" } else { "تم إلغاء العملية بناء على طلبك`nتحياتي لك SULAIMAN SHO" }
+        Show-InfoDialog $cancelMsg
         return
     }
     Set-ExecutionPolicy Unrestricted -Scope CurrentUser
