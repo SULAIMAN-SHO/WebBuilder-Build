@@ -151,8 +151,12 @@ themeToggleBtn.addEventListener('click', function () {
     <meta property="og:image" content="https://sulaiman.com/assets/images/logo.webp" />
     <title>SULAIMAN SHO - New Project</title>
     <link rel="icon" href="assets/images/logo.png" />
-    $faLink
+    $script:faLink
+    $script:swiperCss
+    $script:fancyboxCss
+    <!-- flowbite Link -->
     <link href="https://cdn.jsdelivr.net/npm/flowbite@4.0.1/dist/flowbite.min.css" rel="stylesheet" />
+    $script:flowbiteCss
     <link rel="stylesheet" href="assets/css/style.css" />
 </head>
 <body class="bg-white dark:bg-gray-900 text-gray-900 dark:text-white transition-colors duration-200">
@@ -168,8 +172,13 @@ themeToggleBtn.addEventListener('click', function () {
 
     </div>
 
-    <!-- JavaScript Link -->
+
+    $script:swiperJs
+    $script:fancyboxJs
+    <!-- flowbite Link -->
     <script src="https://cdn.jsdelivr.net/npm/flowbite@4.0.1/dist/flowbite.min.js"></script>
+    $script:flowbiteJs
+    <!-- JavaScript Link -->
     <script src="assets/js/script.js"></script>
 </body>
 </html>

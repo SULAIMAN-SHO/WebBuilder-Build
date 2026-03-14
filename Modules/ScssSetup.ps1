@@ -66,10 +66,6 @@ function Start-ScssSetup {
     foreach ($dir in $assetDirs) {
         if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
     }
-    $faLink = ""
-    if ($chkFontAwesome.Checked) {
-        $faLink = '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">'
-    }
     New-Item -ItemType File -Path "$assetsBase\js\script.js" -Force | Out-Null
 
     $indexHtmlContent = @"
@@ -97,13 +93,19 @@ function Start-ScssSetup {
     <meta property="og:image" content="https://sulaiman.com/assets/images/logo.webp"/>
     <title>SULAIMAN SHO - New Project</title>
     <link rel="icon" href="assets/images/logo.png">
-    $faLink
+    $script:faLink
+    $script:flowbiteCss
+    $script:swiperCss
+    $script:fancyboxCss
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 
     <h3>Welcome This tool was created by SULAIMAN SHO - enjoy your new project</h3>
 
+    $script:flowbiteJs
+    $script:swiperJs
+    $script:fancyboxJs
     <!-- JavaScript Link -->
     <script src="assets/js/script.js"></script>
 </body>
