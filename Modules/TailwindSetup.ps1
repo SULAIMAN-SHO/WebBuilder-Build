@@ -7,19 +7,19 @@ function Start-TailwindSetup {
         return
     }
     Set-ExecutionPolicy Unrestricted -Scope CurrentUser
-    npm init -y | Out-Null
+    npm init -y
     $msg = if ($script:isEnglish) { "Initializing Tailwind project..." } else { "جاري تهيئة مشروع Tailwind..." }
     Write-Log $msg
     $progressBar.Value = 10
     $mainForm.Refresh()
-    npm pkg delete scripts.test | Out-Null
-    npm pkg set scripts.build="npx @tailwindcss/cli -i ./src/input.css -o ./dist/assets/css/style.css" | Out-Null
-    npm pkg set scripts.watch="npx @tailwindcss/cli -i ./src/input.css -o ./dist/assets/css/style.css --watch" | Out-Null
+    npm pkg delete scripts.test
+    npm pkg set scripts.build="npx @tailwindcss/cli -i ./src/input.css -o ./dist/assets/css/style.css"
+    npm pkg set scripts.watch="npx @tailwindcss/cli -i ./src/input.css -o ./dist/assets/css/style.css --watch"
     $msg = if ($script:isEnglish) { "Downloading Tailwind CSS libraries..." } else { "جاري تحميل مكتبات Tailwind CSS..." }
     Write-Log $msg
     $progressBar.Value = 40
     $mainForm.Refresh()
-    npm install -D tailwindcss @tailwindcss/cli --silent --no-fund --no-audit | Out-Null
+    npm install -D tailwindcss @tailwindcss/cli
     $msg = if ($script:isEnglish) { "Building project structure..." } else { "جاري بناء هيكل المشروع..." }
     Write-Log $msg
     $progressBar.Value = 70
@@ -128,12 +128,11 @@ themeToggleBtn.addEventListener('click', function () {
         $faLink = '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">'
     }
     $indexHtmlContent = @"
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- Page language -->
     <meta http-equiv="Content-Language" content="ar" />
     <!-- Keywords for search engines -->
@@ -151,34 +150,28 @@ themeToggleBtn.addEventListener('click', function () {
     <!-- Open Graph: image -->
     <meta property="og:image" content="https://sulaiman.com/assets/images/logo.webp" />
     <title>SULAIMAN SHO - New Project</title>
-    <link rel="icon" href="assets/images/logo.png">
+    <link rel="icon" href="assets/images/logo.png" />
     $faLink
     <link href="https://cdn.jsdelivr.net/npm/flowbite@4.0.1/dist/flowbite.min.css" rel="stylesheet" />
-    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/style.css" />
 </head>
-
 <body class="bg-white dark:bg-gray-900 text-gray-900 dark:text-white transition-colors duration-200">
-    <div class="p-8">
-        <h3 class="mb-4 text-xl font-bold">Welcome This tool was created by SULAIMAN SHO - enjoy your new project</h3>
-        <button id="theme-toggle" type="button"
-            class="text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 rounded-lg text-sm p-2.5">
-            <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20"
-                xmlns="http://www.w3.org/2000/svg">
-                <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
-            </svg>
-            <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20"
-                xmlns="http://www.w3.org/2000/svg">
-                <path
-                    d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"
-                    fill-rule="evenodd" clip-rule="evenodd"></path>
-            </svg>
+   
+    <div class="p-8 text-center">
+
+        <h3 class="mb-4 text-xl font-bold"> Welcome This tool was created by SULAIMAN SHO - enjoy your new project </h3>
+
+        <button id="theme-toggle" type="button" class="text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 rounded-lg text-sm p-2.5">
+            <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"> <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path> </svg>
+            <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"> <path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path> </svg>
         </button>
+
     </div>
+
     <!-- JavaScript Link -->
     <script src="https://cdn.jsdelivr.net/npm/flowbite@4.0.1/dist/flowbite.min.js"></script>
     <script src="assets/js/script.js"></script>
 </body>
-
 </html>
 "@
     Set-Content -Path ".\dist\index.html" -Value $indexHtmlContent -Encoding UTF8
@@ -187,22 +180,22 @@ themeToggleBtn.addEventListener('click', function () {
         $mainForm.Refresh()
         $url = "https://github.com/SULAIMAN-SHO/Git-Github-Push/releases/download/v1.0.0.2/GitSyns.exe"
         try {
-            # تحميل الملف من الرابط وحفظه في مجلد dist ليكون جاهزاً مع المشروع
             Invoke-WebRequest -Uri $url -OutFile ".\dist\GitSync.exe" -ErrorAction Stop | Out-Null
         }
         catch {
             [System.Windows.Forms.MessageBox]::Show("فشل تحميل أداة GitSync. تأكد من اتصال الإنترنت.", "Error", "OK", "Error")
         }
     }
+
     $msg = if ($script:isEnglish) { "Tailwind Environment Ready!" } else { "بيئة Tailwind جاهزة الآن!" }
     Write-Log $msg
     $progressBar.Value = 100
     $mainForm.Refresh()
     Start-Sleep -Seconds 1 
-    $successMsgTailwind = if ($script:isEnglish) { "SULAIMAN SHO | Tailwind environment is ready. Happy coding!" } else { "SULAIMAN SHO | بيئة تالويند جاهزة الآن. برمجة ممتعة!" }
+    $successMsgTailwind = if ($script:isEnglish) { "SULAIMAN SHO | Tailwind environment is ready. Happy coding!" } else { "بيئة تالويند جاهزة الآن. برمجة ممتعة | SULAIMAN SHO" }
 
     Show-SuccessDialog $successMsgTailwind
     if (Get-Command code -ErrorAction SilentlyContinue) {
-        Start-Process code -ArgumentList "."
+        Start-Process code -ArgumentList "." -WindowStyle Hidden
     }
 }

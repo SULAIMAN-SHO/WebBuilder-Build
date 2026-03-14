@@ -118,7 +118,8 @@ function Start-ScssSetup {
             Invoke-WebRequest -Uri $url -OutFile ".\GitSync.exe" -ErrorAction Stop | Out-Null
         }
         catch {
-            [System.Windows.Forms.MessageBox]::Show("فشل تحميل أداة GitSync. تأكد من اتصال الإنترنت.", "Error", "OK", "Error")
+            $errorMsg = if ($script:isEnglish) { "Failed to download GitSync.`nPlease check your internet connection." } else { "فشل تحميل أداة GitSync.`nتأكد من اتصال الإنترنت." }
+            Show-InfoDialog $errorMsg
         }
     }
     $variablesContent = @'
@@ -321,7 +322,6 @@ $shortcut-menu: (
     font-weight: $fa-brands;
 }
 '@
-    # Global (Reset)
     $globalContent = @'
 @use './variables' as *;
 @use './mixins' as *;
@@ -453,6 +453,6 @@ audio {
     $successMsgScss = if ($script:isEnglish) { "SULAIMAN SHO | SCSS environment is ready. Happy coding!" } else { "SULAIMAN SHO | بيئة SCSS جاهزة الآن. برمجة ممتعة!" }
     Show-SuccessDialog $successMsgScss
     if (Get-Command code -ErrorAction SilentlyContinue) {
-        Start-Process code -ArgumentList "."
+        Start-Process code -ArgumentList "." -WindowStyle Hidden
     }
 }

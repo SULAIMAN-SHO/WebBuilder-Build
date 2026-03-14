@@ -1,6 +1,5 @@
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
-# تعريف محرك حركة النوافذ العالمي (Win32 API)
 $signature = @'
 [DllImport("user32.dll")] public static extern bool ReleaseCapture();
 [DllImport("user32.dll")] public static extern int SendMessage(IntPtr hWnd, int Msg, int wParam, int lParam);
@@ -8,7 +7,6 @@ $signature = @'
 if (-not ([System.Management.Automation.PSTypeName]"Win32.WindowMover").Type) {
     Add-Type -MemberDefinition $signature -Name "WindowMover" -Namespace "Win32"
 }
-
 $win32Code = @"
 using System;
 using System.Runtime.InteropServices;
@@ -29,9 +27,6 @@ function Test-NodeJS {
         return $false
     }
 }
-
-
-
 function New-SchoWindow {
     param([string]$Title, [int]$Width, [int]$Height, [bool]$IsMain = $false)
     $form = New-Object System.Windows.Forms.Form
@@ -59,26 +54,18 @@ function New-SchoWindow {
     $pnlHeader.Add_MouseDown($OnMove)
     $lblHeaderTitle.Add_MouseDown($OnMove)
     $form.Add_MouseDown($OnMove)
-    # --- رسم إطار مخصص حول النافذة ---
     $form.add_Paint({
             param($sender, $e)
             $rect = $sender.ClientRectangle
             $rect.Width -= 1
             $rect.Height -= 1
-        
-            # يمكنك تغيير اللون هنا (استخدمنا لون رمادي أنيق يتماشى مع التصميم الداكن)
             $customPen = New-Object System.Drawing.Pen([System.Drawing.ColorTranslator]::FromHtml("#555555"), 1)
-        
-            # رسم المستطيل على حواف النافذة
             $e.Graphics.DrawRectangle($customPen, $rect)
-        
-            # تحرير موارد القلم بعد الانتهاء للحفاظ على أداء الذاكرة
             $customPen.Dispose()
         })
     return @($form, $pnlHeader, $lblHeaderTitle)
 }
-# طول النافذة الاساسية
-$schoUI = New-SchoWindow -Title "SULAIMAN SHO | WebDev Builder" -Width 450 -Height 532
+$schoUI = New-SchoWindow -Title "SULAIMAN SHO | WebDev Builder" -Width 450 -Height 630
 $mainForm = $schoUI[0]
 $pnlMainHeader = $schoUI[1]
 $lblMainHeaderTitle = $schoUI[2]
@@ -98,40 +85,32 @@ $pnlMainHeader.Controls.Add($btnLangToggle)
 $btnLangToggle.BringToFront()
 $picIcon = New-Object System.Windows.Forms.PictureBox
 $picIcon.SetBounds(10, 7, 20, 20); $picIcon.SizeMode = "Zoom"
-try { 
+try {
     $currentPath = [System.Diagnostics.Process]::GetCurrentProcess().MainModule.FileName
     $myIcon = [System.Drawing.Icon]::ExtractAssociatedIcon($currentPath)
     $mainForm.Icon = $myIcon
     $picIcon.Image = $myIcon.ToBitmap()
 }
-catch { 
+catch {
     $picIcon.Image = [System.Drawing.SystemIcons]::Application.ToBitmap()
 }
 $pnlMainHeader.Controls.Add($picIcon)
-$picIcon.BringToFront() 
-# إنشاء كائن التلميحات (ToolTip)
+$picIcon.BringToFront()
 $toolTip = New-Object System.Windows.Forms.ToolTip
-
-# إعداد وقت ظهور التلميح (اختياري لجعلها أسرع)
 $toolTip.InitialDelay = 300
 $toolTip.ReshowDelay = 100
-
-# تعيين التلميحات للأزرار العلوية (باللغة العربية كافتراضي)
 $toolTip.SetToolTip($btnCloseApp, "إغلاق البرنامج")
 $toolTip.SetToolTip($btnMinimizeApp, "تصغير النافذة")
 $toolTip.SetToolTip($btnLangToggle, "تغيير لغة الواجهة")
 $script:isEnglish = $false
-# --- بداية كود اختيار المجلد ---
-$global:TargetDir = (Get-Location).Path # حفظ المسار الحالي مبدئياً
-
+$global:TargetDir = (Get-Location).Path
 $lblCurrentPath = New-Object System.Windows.Forms.Label
 $lblCurrentPath.Text = $global:TargetDir
 $lblCurrentPath.SetBounds(20, 60, 290, 45)
 $lblCurrentPath.ForeColor = [System.Drawing.Color]::Gold
 $lblCurrentPath.Font = New-Object System.Drawing.Font("Segoe UI", 9, [System.Drawing.FontStyle]::Italic)
-$lblCurrentPath.RightToLeft = "No" # لضمان ظهور المسار الإنجليزي بشكل صحيح دائماً
+$lblCurrentPath.RightToLeft = "No"
 $mainForm.Controls.Add($lblCurrentPath)
-
 $btnSelectFolder = New-Object System.Windows.Forms.Button
 $btnSelectFolder.Text = "تغيير المجلد"
 $btnSelectFolder.SetBounds(320, 55, 110, 30)
@@ -142,15 +121,13 @@ $btnSelectFolder.Cursor = "Hand"
 $btnSelectFolder.Add_Click({
         $fbd = New-Object System.Windows.Forms.FolderBrowserDialog
         $fbd.Description = if ($script:isEnglish) { "Select installation folder" } else { "اختر مجلد التثبيت" }
-    
         if ($fbd.ShowDialog() -eq "OK") {
             $global:TargetDir = $fbd.SelectedPath
-            Set-Location -Path $global:TargetDir # تغيير مسار عمل السكربت الفعلي!
+            Set-Location -Path $global:TargetDir
             $lblCurrentPath.Text = if ($script:isEnglish) { "Path: " + $global:TargetDir } else { "المسار: " + $global:TargetDir }
         }
     })
 $mainForm.Controls.Add($btnSelectFolder)
-# --- نهاية كود اختيار المجلد ---
 $lblBodyTitle = New-Object System.Windows.Forms.Label
 $lblBodyTitle.Text = "اختر بيئة العمل التي تريد إنشاءها"
 $lblBodyTitle.ForeColor = [System.Drawing.Color]::White
@@ -160,7 +137,6 @@ $mainForm.Controls.Add($lblBodyTitle)
 $pnlOptions = New-Object System.Windows.Forms.Panel
 $pnlOptions.SetBounds(20, 120, 400, 100)
 $mainForm.Controls.Add($pnlOptions)
-
 $rdoTailwind = New-Object System.Windows.Forms.RadioButton
 $rdoTailwind.Text = "بيئة عمل Tailwind CSS"
 $rdoTailwind.ForeColor = [System.Drawing.Color]::White
@@ -168,7 +144,6 @@ $rdoTailwind.Font = New-Object System.Drawing.Font("Segoe UI", 11)
 $rdoTailwind.SetBounds(10, 20, 390, 30)
 $rdoTailwind.Checked = $true
 $pnlOptions.Controls.Add($rdoTailwind)
-
 $rdoScss = New-Object System.Windows.Forms.RadioButton
 $rdoScss.Text = "بيئة عمل SCSS"
 $rdoScss.ForeColor = [System.Drawing.Color]::White
@@ -176,122 +151,132 @@ $rdoScss.Font = New-Object System.Drawing.Font("Segoe UI", 11)
 $rdoScss.SetBounds(10, 55, 390, 30)
 $pnlOptions.Controls.Add($rdoScss)
 
-# إضافة مربع اختيار لمكتبة Font Awesome
+
+# ==========================================
+# 📦 مربعات اختيار المكتبات الإضافية
+# ==========================================
+
+# 1. مكتبة Font Awesome
 $chkFontAwesome = New-Object System.Windows.Forms.CheckBox
 $chkFontAwesome.Text = "تثبيت مكتبة Font Awesome (للأيقونات)"
 $chkFontAwesome.ForeColor = [System.Drawing.Color]::White
 $chkFontAwesome.Font = New-Object System.Drawing.Font("Segoe UI", 10)
-$chkFontAwesome.SetBounds(30, 220, 390, 30)
+$chkFontAwesome.SetBounds(30, 220, 390, 30) # المحور Y هنا 220
 $mainForm.Controls.Add($chkFontAwesome)
-# إضافة مربع اختيار لتحميل أداة GitSync
+
+# 2. مكتبة Flowbite (جديد)
+$chkFlowbite = New-Object System.Windows.Forms.CheckBox
+$chkFlowbite.Text = "تثبيت مكتبة Flowbite (مكونات جاهزة)"
+$chkFlowbite.ForeColor = [System.Drawing.Color]::White
+$chkFlowbite.Font = New-Object System.Drawing.Font("Segoe UI", 10)
+$chkFlowbite.SetBounds(30, 250, 390, 30) # نزلنا للأسفل بمقدار 30 بكسل (Y=250)
+$mainForm.Controls.Add($chkFlowbite)
+
+# 3. مكتبة Swiper (جديد)
+$chkSwiper = New-Object System.Windows.Forms.CheckBox
+$chkSwiper.Text = "تثبيت مكتبة Swiper (للسلايدر المنزلق)"
+$chkSwiper.ForeColor = [System.Drawing.Color]::White
+$chkSwiper.Font = New-Object System.Drawing.Font("Segoe UI", 10)
+$chkSwiper.SetBounds(30, 280, 390, 30) # نزلنا للأسفل بمقدار 30 بكسل (Y=280)
+$mainForm.Controls.Add($chkSwiper)
+
+# 4. مكتبة Fancybox (جديد)
+$chkFancybox = New-Object System.Windows.Forms.CheckBox
+$chkFancybox.Text = "تثبيت مكتبة Fancybox (لعرض الصور منبثقة)"
+$chkFancybox.ForeColor = [System.Drawing.Color]::White
+$chkFancybox.Font = New-Object System.Drawing.Font("Segoe UI", 10)
+$chkFancybox.SetBounds(30, 310, 390, 30) # المحور Y أصبح 310
+$mainForm.Controls.Add($chkFancybox)
+
+# 5. أداة GitSync (تم تحريكها للأسفل)
 $chkGitTool = New-Object System.Windows.Forms.CheckBox
 $chkGitTool.Text = "تحميل أداة GitSync (لرفع المشروع على Github)"
 $chkGitTool.ForeColor = [System.Drawing.Color]::White
 $chkGitTool.Font = New-Object System.Drawing.Font("Segoe UI", 10)
-$chkGitTool.SetBounds(30, 250, 390, 30)
+$chkGitTool.SetBounds(30, 340, 390, 30) # المحور Y أصبح 340
 $mainForm.Controls.Add($chkGitTool)
-# نهاية الكود الجديد
-# إضافة شريط التحميل (Progress Bar)
+
+
+
 $progressBar = New-Object System.Windows.Forms.ProgressBar
-$progressBar.SetBounds(20, 360, 410, 15)
+$progressBar.SetBounds(20, 450, 410, 15)
 $progressBar.Minimum = 0
 $progressBar.Maximum = 100
 $progressBar.Value = 0
-$progressBar.Visible = $false # يظل مخفياً في البداية
+$progressBar.Visible = $false
 $mainForm.Controls.Add($progressBar)
-# إضافة نص الحالة (Status Label) ليخبرنا ماذا يحدث الآن
 $lblStatus = New-Object System.Windows.Forms.Label
-$lblStatus.SetBounds(20, 360, 410, 20)
+$lblStatus.SetBounds(20, 450, 410, 20)
 $lblStatus.ForeColor = [System.Drawing.Color]::SkyBlue
 $lblStatus.Font = New-Object System.Drawing.Font("Segoe UI", 9, [System.Drawing.FontStyle]::Italic)
 $lblStatus.TextAlign = "MiddleCenter"
 $lblStatus.Text = ""
 $lblStatus.Visible = $false
 $mainForm.Controls.Add($lblStatus)
-# 1. إنشاء الظل (تم استخدام Panel بدلاً من Label لضمان استقرار العرض)
 $btnShadow = New-Object System.Windows.Forms.Panel
-$btnShadow.SetBounds(20, 310, 405, 45) # مزاح لليمين وللأسفل
+$btnShadow.SetBounds(20, 390, 405, 45)
 $btnShadow.BackColor = [System.Drawing.ColorTranslator]::FromHtml("#1B3651")
-
-# 2. إنشاء زر التثبيت
 $btnStart = New-Object System.Windows.Forms.Button
 $btnStart.Text = "تثبيت بيئة العمل"
-$btnStart.SetBounds(20, 305, 400, 45)
+$btnStart.SetBounds(20, 385, 400, 45)
 $btnStart.BackColor = [System.Drawing.ColorTranslator]::FromHtml("#2E5A88")
 $btnStart.ForeColor = [System.Drawing.Color]::White
 $btnStart.Font = New-Object System.Drawing.Font("Segoe UI", 11, [System.Drawing.FontStyle]::Bold)
 $btnStart.FlatStyle = "Flat"
 $btnStart.FlatAppearance.BorderSize = 0
 $btnStart.Cursor = "Hand"
-
-# 3. إضافة العناصر للنافذة والتأكيد الصارم على الترتيب
 $mainForm.Controls.Add($btnStart)
 $mainForm.Controls.Add($btnShadow)
-
-# الفهرس 0 يضع الزر في المقدمة، والفهرس 1 يضع الظل خلفه مباشرة
 $mainForm.Controls.SetChildIndex($btnStart, 0)
 $mainForm.Controls.SetChildIndex($btnShadow, 1)
-
-# 4. تأثير الحركة السحري
 $btnStart.Add_MouseEnter({
         if ($this.Enabled) {
             $this.BackColor = [System.Drawing.ColorTranslator]::FromHtml("#34679a")
-            $this.Left += 2; $this.Top += 2 # يقترب من الظل (كأنه ينضغط)
+            $this.Left += 2; $this.Top += 2
         }
     })
 $btnStart.Add_MouseLeave({
         if ($this.Enabled) {
             $this.BackColor = [System.Drawing.ColorTranslator]::FromHtml("#2E5A88")
-            $this.Left -= 2; $this.Top -= 2 # يرتفع للأعلى بعيداً عن الظل
+            $this.Left -= 2; $this.Top -= 2
         }
     })
 $lblLogTitle = New-Object System.Windows.Forms.Label
 $lblLogTitle.Text = "LOG سجل العمليات"
 $lblLogTitle.ForeColor = [System.Drawing.Color]::LightGray
 $lblLogTitle.Font = New-Object System.Drawing.Font("Segoe UI", 9, [System.Drawing.FontStyle]::Bold)
-
-$lblLogTitle.SetBounds(20, 380, 410, 15)
-
-# محاذاة النص إلى أقصى اليمين (لأن البداية عربية)
+$lblLogTitle.SetBounds(20, 470, 410, 15)
 $lblLogTitle.TextAlign = "MiddleRight"
 $mainForm.Controls.Add($lblLogTitle)
-# أضف الكود الجديد هنا (لإنشاء مربع السجل ودالة الكتابة فيه)
 $txtLog = New-Object System.Windows.Forms.TextBox
-$txtLog.Multiline = $true # السماح بعدة أسطر
-$txtLog.ReadOnly = $true # لمنع المستخدم من الكتابة داخله
-$txtLog.ScrollBars = "Vertical" # إضافة شريط تمرير عمودي
-$txtLog.BackColor = [System.Drawing.ColorTranslator]::FromHtml("#1E1E1E") # لون خلفية داكن
-$txtLog.ForeColor = [System.Drawing.Color]::LimeGreen # لون خط أخضر احترافي
+$txtLog.Multiline = $true
+$txtLog.ReadOnly = $true
+$txtLog.ScrollBars = "Vertical"
+$txtLog.BackColor = [System.Drawing.ColorTranslator]::FromHtml("#1E1E1E")
+$txtLog.ForeColor = [System.Drawing.Color]::LimeGreen
 $txtLog.Font = New-Object System.Drawing.Font("Consolas", 9)
-$txtLog.SetBounds(20, 400, 410, 100) 
-$txtLog.Visible = $true # نجعله مخفياً في البداية حتى يتم الضغط على زر التثبيت
+$txtLog.SetBounds(20, 490, 410, 100)
+$txtLog.Visible = $true
 $mainForm.Controls.Add($txtLog)
-
-# أداة صغيرة لكتابة النصوص داخل السجل بسهولة
 function Write-Log {
     param([string]$Message)
-    $time = (Get-Date).ToString("HH:mm:ss") # أخذ الوقت الحالي
-    $txtLog.AppendText("[$time] >> $Message `r`n") # إضافة النص مع سطر جديد
-    $txtLog.ScrollToCaret() # النزول التلقائي لآخر سطر
-    $txtLog.Refresh() # تحديث المربع فوراً
+    $time = (Get-Date).ToString("HH:mm:ss")
+    $txtLog.AppendText("[$time] >> $Message `r`n")
+    $txtLog.ScrollToCaret()
+    $txtLog.Refresh()
 }
-# أضف الكود الجديد هنا (لإضافة عبارة التذكير في أسفل التطبيق)
 $lblFooter = New-Object System.Windows.Forms.Label
 $lblFooter.Text = "- اذكر الله يذكرك -"
 $lblFooter.ForeColor = [System.Drawing.ColorTranslator]::FromHtml("#ccc")
 $lblFooter.Font = New-Object System.Drawing.Font("Segoe UI", 9)
-$lblFooter.SetBounds(20, 505, 410, 20)
-$lblFooter.TextAlign = "MiddleCenter" # لجعل النص في منتصف الشاشة
+$lblFooter.SetBounds(20, 600, 410, 20)
+$lblFooter.TextAlign = "MiddleCenter"
 $mainForm.Controls.Add($lblFooter)
 function Show-NodeJsDialog {
     $dialogTitle = if ($script:isEnglish) { "SULAIMAN SHO | Missing Node.js" } else { "SULAIMAN SHO | تنبيه المتطلبات" }
-
-    # 1. إنشاء النافذة بحجم متناسق ليستوعب الأزرار مع ظلالها
     $ui = New-SchoWindow -Title $dialogTitle -Width 490 -Height 430
     $dlg = $ui[0]
     $pnlHeader = $ui[1]
-
-    # 2. زر الإغلاق في الشريط العلوي
     $btnClose = New-Object System.Windows.Forms.Label
     $btnClose.Text = "✕"
     $btnClose.SetBounds(455, 5, 25, 25)
@@ -303,8 +288,6 @@ function Show-NodeJsDialog {
     $btnClose.Add_MouseLeave({ $btnClose.ForeColor = "White" })
     $pnlHeader.Controls.Add($btnClose)
     $btnClose.BringToFront()
-
-    # 3. الأيقونة
     $lblIcon = New-Object System.Windows.Forms.Label
     $lblIcon.Text = "!"
     $lblIcon.ForeColor = [System.Drawing.Color]::Gold
@@ -312,101 +295,76 @@ function Show-NodeJsDialog {
     $lblIcon.SetBounds(0, 40, 490, 60)
     $lblIcon.TextAlign = "MiddleCenter"
     $dlg.Controls.Add($lblIcon)
-
-    # 4. رسالة التنبيه
     $lblMsg = New-Object System.Windows.Forms.Label
-    $lblMsg.Text = if ($script:isEnglish) { 
-        "Node.js is missing! Choose your OS and architecture for a direct download:" 
-    } else { 
-        "عذراً، برنامج Node.js غير مثبت!`nاختر نظام التشغيل ومعمارية جهازك للتحميل المباشر:" 
+    $lblMsg.Text = if ($script:isEnglish) {
+        "Node.js is missing! Choose your OS and architecture for a direct download:"
+    }
+    else {
+        "عذراً، برنامج Node.js غير مثبت!`nاختر نظام التشغيل ومعمارية جهازك للتحميل المباشر:"
     }
     $lblMsg.ForeColor = [System.Drawing.Color]::White
     $lblMsg.Font = New-Object System.Drawing.Font("Segoe UI", 10, [System.Drawing.FontStyle]::Bold)
     $lblMsg.SetBounds(10, 105, 470, 50)
     $lblMsg.TextAlign = "MiddleCenter"
     $dlg.Controls.Add($lblMsg)
-
-    # --- العناوين النصية للأنظمة ---
     $lblWin10 = New-Object System.Windows.Forms.Label
     $lblWin10.Text = if ($script:isEnglish) { "Latest (Windows 10 / 11)" } else { "أحدث إصدار (ويندوز 10 / 11)" }
     $lblWin10.SetBounds(20, 160, 450, 20); $lblWin10.ForeColor = "LightGray"; $lblWin10.TextAlign = "MiddleCenter"
     $dlg.Controls.Add($lblWin10)
-
     $lblWin8 = New-Object System.Windows.Forms.Label
     $lblWin8.Text = if ($script:isEnglish) { "Windows 8 / 8.1 (v14.21.3)" } else { "ويندوز 8 / 8.1 (الإصدار 14)" }
     $lblWin8.SetBounds(20, 240, 450, 20); $lblWin8.ForeColor = "LightGray"; $lblWin8.TextAlign = "MiddleCenter"
     $dlg.Controls.Add($lblWin8)
-
     $lblWin7 = New-Object System.Windows.Forms.Label
     $lblWin7.Text = if ($script:isEnglish) { "Windows 7 (v13.14.0)" } else { "ويندوز 7 (الإصدار 13)" }
     $lblWin7.SetBounds(20, 320, 450, 20); $lblWin7.ForeColor = "LightGray"; $lblWin7.TextAlign = "MiddleCenter"
     $dlg.Controls.Add($lblWin7)
-
-# ==========================================
-    # 🛠️ الدالة السحرية المصغرة لإنشاء الأزرار مع الظلال (نسخة مطورة)
-    # ==========================================
-    function Add-SmartButton ($Text, $X, $Y, $BaseColor, $HoverColor, $ShadowColor, $Url) {
-        # 1. إنشاء الظل (Panel لاستقرار العرض)
+    function Add-SmartButton ($Text, $X, $Y, $BaseColor, $HoverColor, $ShadowColor, $Url, $W = 200) {
         $shadow = New-Object System.Windows.Forms.Panel
-        $shadow.SetBounds(($X + 5), ($Y + 5), 200, 35)
+        $shadow.SetBounds(($X + 5), ($Y + 5), $W, 35)
         $shadow.BackColor = [System.Drawing.ColorTranslator]::FromHtml($ShadowColor)
-        
-        # 2. إنشاء الزر المسطح
         $btn = New-Object System.Windows.Forms.Button
         $btn.Text = $Text
-        $btn.SetBounds($X, $Y, 200, 35)
+        $btn.SetBounds($X, $Y, $W, 35)
         $btn.BackColor = [System.Drawing.ColorTranslator]::FromHtml($BaseColor)
         $btn.ForeColor = [System.Drawing.Color]::White
         $btn.FlatStyle = "Flat"
         $btn.FlatAppearance.BorderSize = 0
         $btn.Cursor = "Hand"
         $btn.Font = New-Object System.Drawing.Font("Segoe UI", 9, [System.Drawing.FontStyle]::Bold)
-        
-        # 🌟 الحل 1: إجبار الزر على البقاء بالاتجاه الإنجليزي دائماً لحماية التصميم
         $btn.RightToLeft = "No"
-        
-        # 🌟 الحل 2: حفظ الألوان داخل ذاكرة الزر (Tag) لمنع ضياعها أثناء حركة الماوس
-        $btn.Tag = @{ Base = $BaseColor; Hover = $HoverColor }
-        
-        # 3. تأثير الحركة السحري (يقرأ الألوان من ذاكرة الزر)
+        $btn.Tag = @{ Base = $BaseColor; Hover = $HoverColor; Link = $Url; Window = $dlg }
         $btn.Add_MouseEnter({
-            $this.BackColor = [System.Drawing.ColorTranslator]::FromHtml($this.Tag.Hover)
-            $this.Left += 2; $this.Top += 2
-        })
+                $this.BackColor = [System.Drawing.ColorTranslator]::FromHtml($this.Tag.Hover)
+                $this.Left += 2; $this.Top += 2
+            })
         $btn.Add_MouseLeave({
-            $this.BackColor = [System.Drawing.ColorTranslator]::FromHtml($this.Tag.Base)
-            $this.Left -= 2; $this.Top -= 2
-        })
-        
-        # 4. حدث التحميل وإغلاق النافذة
+                $this.BackColor = [System.Drawing.ColorTranslator]::FromHtml($this.Tag.Base)
+                $this.Left -= 2; $this.Top -= 2
+            })
         $btn.Add_Click({
-            Start-Process $Url
-            $dlg.Close()
-        })
-
-        # إضافة العناصر للنافذة وضبط الترتيب بدقة
+                Start-Process $this.Tag.Link
+                $this.Tag.Window.Close()
+            })
         $dlg.Controls.Add($btn)
         $dlg.Controls.Add($shadow)
         $dlg.Controls.SetChildIndex($btn, 0)
         $dlg.Controls.SetChildIndex($shadow, 1)
     }
-
-    # ==========================================
-    # 🚀 إنشاء الأزرار الـ 6 بأسطر قصيرة ونظيفة جداً
-    # ==========================================
-    # 1. ويندوز 10/11 (اللون الأخضر)
-    Add-SmartButton "📥 Win 10/11 (64-bit)" 260 185 "#4CAF50" "#5cb860" "#2e6b31" "https://nodejs.org/dist/v20.18.0/node-v20.18.0-x64.msi"
-    Add-SmartButton "📥 Win 10/11 (32-bit)" 30  185 "#4CAF50" "#5cb860" "#2e6b31" "https://nodejs.org/dist/v20.18.0/node-v20.18.0-x86.msi"
-
-    # 2. ويندوز 8 (اللون الأزرق الداكن الأساسي للبرنامج)
-    Add-SmartButton "📥 Win 8 (64-bit)"     260 265 "#2E5A88" "#34679a" "#1B3651" "https://nodejs.org/dist/v14.21.3/node-v14.21.3-x64.msi"
-    Add-SmartButton "📥 Win 8 (32-bit)"     30  265 "#2E5A88" "#34679a" "#1B3651" "https://nodejs.org/dist/v14.21.3/node-v14.21.3-x86.msi"
-
-    # 3. ويندوز 7 (اللون الرمادي المزرق للتمييز)
-    Add-SmartButton "📥 Win 7 (64-bit)"     260 345 "#476b6b" "#5c8a8a" "#293d3d" "https://nodejs.org/dist/v13.14.0/node-v13.14.0-x64.msi"
-    Add-SmartButton "📥 Win 7 (32-bit)"     30  345 "#476b6b" "#5c8a8a" "#293d3d" "https://nodejs.org/dist/v13.14.0/node-v13.14.0-x86.msi"
-
-    # تفعيل ميزة السحب للنافذة
+    try {
+        $nodeData = Invoke-RestMethod -Uri "https://nodejs.org/dist/index.json"
+        $latestLtsVer = ($nodeData | Where-Object { $_.lts -ne $false })[0].version
+    }
+    catch {
+        $latestLtsVer = "v24.14.0"
+    }
+    $linkWin10_64 = "https://nodejs.org/dist/$latestLtsVer/node-$latestLtsVer-x64.msi"
+    $linkWin10_32 = "https://nodejs.org/dist/$latestLtsVer/node-$latestLtsVer-x86.msi"
+    Add-SmartButton "Win 10/11 (64-bit LTS)" 30 185 "#4CAF50" "#5cb860" "#2e6b31" $linkWin10_64 430
+    Add-SmartButton "Win 8 (64-bit)"     260 265 "#2E5A88" "#34679a" "#1B3651" "https://nodejs.org/dist/v14.21.3/node-v14.21.3-x64.msi"
+    Add-SmartButton "Win 8 (32-bit)"     30  265 "#2E5A88" "#34679a" "#1B3651" "https://nodejs.org/dist/v14.21.3/node-v14.21.3-x86.msi"
+    Add-SmartButton "Win 7 (64-bit)"     260 345 "#476b6b" "#5c8a8a" "#293d3d" "https://nodejs.org/dist/v13.14.0/node-v13.14.0-x64.msi"
+    Add-SmartButton "Win 7 (32-bit)"     30  345 "#476b6b" "#5c8a8a" "#293d3d" "https://nodejs.org/dist/v13.14.0/node-v13.14.0-x86.msi"
     $moveAction = {
         [Win32.WindowMover]::ReleaseCapture() | Out-Null
         [Win32.WindowMover]::SendMessage($this.FindForm().Handle, 0xA1, 0x2, 0) | Out-Null
@@ -417,18 +375,13 @@ function Show-NodeJsDialog {
     $lblWin8.Add_MouseDown($moveAction)
     $lblWin7.Add_MouseDown($moveAction)
     $dlg.Add_MouseDown($moveAction)
-
     $dlg.ShowDialog() | Out-Null
 }
 function Show-ConfirmDialog {
     param([string]$Message)
-    
-    # 1. استدعاء المصنع لإنشاء نافذة التأكيد
     $ui = New-SchoWindow -Title "SULAIMAN SHO | WebDev Builder" -Width 420 -Height 200
     $confirmDlg = $ui[0]
     $pnlHeader = $ui[1]
-
-    # 2. إضافة نص الرسالة
     $lblMsg = New-Object System.Windows.Forms.Label
     $lblMsg.Text = $Message
     $lblMsg.ForeColor = [System.Drawing.Color]::White
@@ -440,7 +393,6 @@ function Show-ConfirmDialog {
             [Win32.WindowMover]::ReleaseCapture() | Out-Null
             [Win32.WindowMover]::SendMessage($this.FindForm().Handle, 0xA1, 0x2, 0) | Out-Null
         })
-    # 3. إضافة زر موافق (OK)
     $btnOk = New-Object System.Windows.Forms.Button
     $btnOk.Text = if ($script:isEnglish) { "OK" } else { "موافق" }
     $btnOk.SetBounds(220, 140, 100, 35)
@@ -448,11 +400,8 @@ function Show-ConfirmDialog {
     $btnOk.ForeColor = [System.Drawing.Color]::White
     $btnOk.FlatStyle = "Flat"
     $btnOk.Cursor = "Hand"
-    # عند الضغط على موافق، نرسل نتيجة "OK" للبرنامج
     $btnOk.Add_Click({ $confirmDlg.DialogResult = [System.Windows.Forms.DialogResult]::OK; $confirmDlg.Close() })
     $confirmDlg.Controls.Add($btnOk)
-
-    # 4. إضافة زر إلغاء (Cancel)
     $btnCancel = New-Object System.Windows.Forms.Button
     $btnCancel.Text = if ($script:isEnglish) { "Cancel" } else { "إلغاء الأمر" }
     $btnCancel.SetBounds(100, 140, 100, 35)
@@ -460,22 +409,15 @@ function Show-ConfirmDialog {
     $btnCancel.ForeColor = [System.Drawing.Color]::White
     $btnCancel.FlatStyle = "Flat"
     $btnCancel.Cursor = "Hand"
-    # عند الضغط على إلغاء، نرسل نتيجة "Cancel" للبرنامج
     $btnCancel.Add_Click({ $confirmDlg.DialogResult = [System.Windows.Forms.DialogResult]::Cancel; $confirmDlg.Close() })
     $confirmDlg.Controls.Add($btnCancel)
-
     return $confirmDlg.ShowDialog()
 }
-
 function Show-SuccessDialog {
     param([string]$Message)
-    
-    # 1. استدعاء المصنع بمقاسات مناسبة لنافذة النجاح
     $ui = New-SchoWindow -Title "SULAIMAN SHO | WebDev Builder" -Width 400 -Height 260
     $dlg = $ui[0]
     $pnlHeader = $ui[1]
-
-    # 2. إضافة أيقونة النجاح الخضراء ✅
     $lblIcon = New-Object System.Windows.Forms.Label
     $lblIcon.Text = "✅"
     $lblIcon.ForeColor = [System.Drawing.Color]::LimeGreen
@@ -483,8 +425,6 @@ function Show-SuccessDialog {
     $lblIcon.SetBounds(0, 45, 400, 90)
     $lblIcon.TextAlign = "MiddleCenter"
     $dlg.Controls.Add($lblIcon)
-
-    # 3. إضافة نص الرسالة
     $lblMsg = New-Object System.Windows.Forms.Label
     $lblMsg.Text = $Message
     $lblMsg.ForeColor = [System.Drawing.Color]::White
@@ -498,7 +438,6 @@ function Show-SuccessDialog {
     }
     $lblIcon.Add_MouseDown($moveAction)
     $lblMsg.Add_MouseDown($moveAction)
-    # 4. إضافة زر موافق
     $btnOk = New-Object System.Windows.Forms.Button
     $btnOk.Text = if ($script:isEnglish) { "OK" } else { "موافق" }
     $btnOk.SetBounds(140, 200, 120, 35)
@@ -508,21 +447,14 @@ function Show-SuccessDialog {
     $btnOk.Cursor = "Hand"
     $btnOk.Add_Click({ $dlg.Close() })
     $dlg.Controls.Add($btnOk)
-
     $dlg.ShowDialog() | Out-Null
 }
 function Show-InfoDialog {
     param([string]$Message)
-    
-    # 1. تحديد عنوان النافذة بناءً على اللغة
     $dialogTitle = if ($script:isEnglish) { "Alert" } else { "تنبيه" }
-
-    # 2. استدعاء المصنع لإنشاء نافذة متناسقة
     $ui = New-SchoWindow -Title $dialogTitle -Width 400 -Height 220
     $dlg = $ui[0]
     $pnlHeader = $ui[1]
-
-    # 3. إضافة أيقونة تنبيه (استخدمنا علامة تعجب لحل مشكلة المربع الغريب نهائياً)
     $lblIcon = New-Object System.Windows.Forms.Label
     $lblIcon.Text = "!"
     $lblIcon.ForeColor = [System.Drawing.Color]::Gold
@@ -530,8 +462,6 @@ function Show-InfoDialog {
     $lblIcon.SetBounds(0, 40, 400, 70)
     $lblIcon.TextAlign = "MiddleCenter"
     $dlg.Controls.Add($lblIcon)
-
-    # 4. إضافة نص الرسالة
     $lblMsg = New-Object System.Windows.Forms.Label
     $lblMsg.Text = $Message
     $lblMsg.ForeColor = [System.Drawing.Color]::White
@@ -539,8 +469,6 @@ function Show-InfoDialog {
     $lblMsg.SetBounds(10, 115, 380, 50)
     $lblMsg.TextAlign = "MiddleCenter"
     $dlg.Controls.Add($lblMsg)
-
-    # 5. إضافة زر الموافقة (مترجم تلقائياً)
     $btnOk = New-Object System.Windows.Forms.Button
     $btnOk.Text = if ($script:isEnglish) { "OK" } else { "حسناً" }
     $btnOk.SetBounds(140, 170, 120, 35)
@@ -550,16 +478,58 @@ function Show-InfoDialog {
     $btnOk.Cursor = "Hand"
     $btnOk.Add_Click({ $dlg.Close() })
     $dlg.Controls.Add($btnOk)
-
-    # تفعيل ميزة السحب للنافذة من النص والأيقونة
     $moveAction = {
         [Win32.WindowMover]::ReleaseCapture() | Out-Null
         [Win32.WindowMover]::SendMessage($this.FindForm().Handle, 0xA1, 0x2, 0) | Out-Null
     }
     $lblIcon.Add_MouseDown($moveAction)
     $lblMsg.Add_MouseDown($moveAction)
-
     $dlg.ShowDialog() | Out-Null
+}
+# ==========================================
+#          🌐 دالة تجهيز المكتبات
+# ==========================================
+function Prepare-Libraries {
+    $script:faLink = ""; $script:flowbiteCss = ""; $script:flowbiteJs = ""
+    $script:swiperCss = ""; $script:swiperJs = ""; $script:fancyboxCss = ""; $script:fancyboxJs = ""
+
+    function Get-LatestVer($pkgName, $fallback) {
+        try {
+            $res = Invoke-RestMethod -Uri "https://registry.npmjs.org/$pkgName/latest"
+            return $res.version
+        }
+        catch { return $fallback }
+    }
+    # 1. مكتبة Font Awesome
+    if ($chkFontAwesome.Checked) {
+        Write-Log "جلب أحدث إصدار لـ Font Awesome..." ; $mainForm.Refresh()
+        $ver = Get-LatestVer "@fortawesome/fontawesome-free" "6.5.1"
+        $script:faLink = "<!-- link Font Awesome -->`n    <link rel=`"stylesheet`" href=`"https://cdnjs.cloudflare.com/ajax/libs/font-awesome/$ver/css/all.min.css`">"
+    }
+    
+    # 2. مكتبة Flowbite
+    if ($chkFlowbite.Checked) {
+        Write-Log "جلب أحدث إصدار لـ Flowbite..." ; $mainForm.Refresh()
+        $ver = Get-LatestVer "flowbite" "2.3.0"
+        $script:flowbiteCss = "<!-- link Flowbite -->`n    <link href=`"https://cdn.jsdelivr.net/npm/flowbite@$ver/dist/flowbite.min.css`" rel=`"stylesheet`" />"
+        $script:flowbiteJs = "<!-- Script Flowbite -->`n    <script src=`"https://cdn.jsdelivr.net/npm/flowbite@$ver/dist/flowbite.min.js`"></script>"
+    }
+    
+    # 3. مكتبة Swiper
+    if ($chkSwiper.Checked) {
+        Write-Log "جلب أحدث إصدار لـ Swiper..." ; $mainForm.Refresh()
+        $ver = Get-LatestVer "swiper" "11.0.5"
+        $script:swiperCss = "<!-- link Swiper -->`n    <link rel=`"stylesheet`" href=`"https://cdn.jsdelivr.net/npm/swiper@$ver/swiper-bundle.min.css`" />"
+        $script:swiperJs = "<!-- Script Swiper -->`n    <script src=`"https://cdn.jsdelivr.net/npm/swiper@$ver/swiper-bundle.min.js`"></script>"
+    }
+    
+    # 4. مكتبة Fancybox
+    if ($chkFancybox.Checked) {
+        Write-Log "جلب أحدث إصدار لـ Fancybox..." ; $mainForm.Refresh()
+        $ver = Get-LatestVer "@fancyapps/ui" "5.0.36"
+        $script:fancyboxCss = "<!-- link Fancybox -->`n    <link rel=`"stylesheet`" href=`"https://cdn.jsdelivr.net/npm/@fancyapps/ui@$ver/dist/fancybox/fancybox.css`" />"
+        $script:fancyboxJs = "<!-- Script Fancybox -->`n    <script src=`"https://cdn.jsdelivr.net/npm/@fancyapps/ui@$ver/dist/fancybox/fancybox.umd.js`"></script>"
+    }
 }
 function Start-ScssSetup {
     $confirmMsg = if ($script:isEnglish) { "Installing workspace... Click OK to continue. Fill the waiting time with the remembrance of Allah." } else { "جاري تثبيت بيئة العمل… اضغط موافق للمتابعة، واملأ وقت الانتظار بذكر الله واستغفر الله، ففيهما أجر عظيم" }
@@ -629,10 +599,6 @@ function Start-ScssSetup {
     foreach ($dir in $assetDirs) {
         if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
     }
-    $faLink = ""
-    if ($chkFontAwesome.Checked) {
-        $faLink = '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">'
-    }
     New-Item -ItemType File -Path "$assetsBase\js\script.js" -Force | Out-Null
 
     $indexHtmlContent = @"
@@ -660,13 +626,19 @@ function Start-ScssSetup {
     <meta property="og:image" content="https://sulaiman.com/assets/images/logo.webp"/>
     <title>SULAIMAN SHO - New Project</title>
     <link rel="icon" href="assets/images/logo.png">
-    $faLink
+    $script:faLink
+    $script:flowbiteCss
+    $script:swiperCss
+    $script:fancyboxCss
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 
     <h3>Welcome This tool was created by SULAIMAN SHO - enjoy your new project</h3>
 
+    $script:flowbiteJs
+    $script:swiperJs
+    $script:fancyboxJs
     <!-- JavaScript Link -->
     <script src="assets/js/script.js"></script>
 </body>
@@ -885,7 +857,6 @@ $shortcut-menu: (
     font-weight: $fa-brands;
 }
 '@
-    # Global (Reset)
     $globalContent = @'
 @use './variables' as *;
 @use './mixins' as *;
@@ -1020,7 +991,6 @@ audio {
         Start-Process code -ArgumentList "." -WindowStyle Hidden
     }
 }
-
 function Start-TailwindSetup {
     $confirmMsg = if ($script:isEnglish) { "Installing Tailwind workspace... Click OK to continue. Fill the waiting time with the remembrance of Allah." } else { "جاري تثبيت بيئة العمل… اضغط موافق للمتابعة، واملأ وقت الانتظار بذكر الله واستغفر الله، ففيهما أجر عظيم" }
     $msgResult = Show-ConfirmDialog $confirmMsg
@@ -1031,7 +1001,6 @@ function Start-TailwindSetup {
     }
     Set-ExecutionPolicy Unrestricted -Scope CurrentUser
     npm init -y
-    # محطة 1: تهيئة المشروع
     $msg = if ($script:isEnglish) { "Initializing Tailwind project..." } else { "جاري تهيئة مشروع Tailwind..." }
     Write-Log $msg
     $progressBar.Value = 10
@@ -1039,13 +1008,11 @@ function Start-TailwindSetup {
     npm pkg delete scripts.test
     npm pkg set scripts.build="npx @tailwindcss/cli -i ./src/input.css -o ./dist/assets/css/style.css"
     npm pkg set scripts.watch="npx @tailwindcss/cli -i ./src/input.css -o ./dist/assets/css/style.css --watch"
-    # محطة 2: تحميل مكتبات Tailwind (تستغرق وقتاً)
     $msg = if ($script:isEnglish) { "Downloading Tailwind CSS libraries..." } else { "جاري تحميل مكتبات Tailwind CSS..." }
     Write-Log $msg
     $progressBar.Value = 40
     $mainForm.Refresh()
     npm install -D tailwindcss @tailwindcss/cli
-    # محطة 3: بناء الهيكل والمجلدات
     $msg = if ($script:isEnglish) { "Building project structure..." } else { "جاري بناء هيكل المشروع..." }
     Write-Log $msg
     $progressBar.Value = 70
@@ -1079,7 +1046,6 @@ function Start-TailwindSetup {
 }
 '@
     Set-Content -Path ".\package_scripts_Start.json" -Value $packageJsonContent -Encoding UTF8
-    # محطة 4: إعداد ملفات CSS و JavaScript
     $msg = if ($script:isEnglish) { "Configuring CSS and JS files..." } else { "جاري إعداد ملفات التنسيق والبرمجة..." }
     Write-Log $msg
     $progressBar.Value = 85
@@ -1150,18 +1116,16 @@ themeToggleBtn.addEventListener('click', function () {
 '@
     Set-Content -Path "$assetsBase\js\script.js" -Value $scriptJsContent -Encoding UTF8
     New-Item -ItemType File -Path "$assetsBase\css\style.css" -Force | Out-Null
-    # التحقق من اختيار إضافة مكتبة Font Awesome لمشروع Tailwind
     $faLink = ""
     if ($chkFontAwesome.Checked) {
         $faLink = '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">'
     }
     $indexHtmlContent = @"
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- Page language -->
     <meta http-equiv="Content-Language" content="ar" />
     <!-- Keywords for search engines -->
@@ -1179,57 +1143,57 @@ themeToggleBtn.addEventListener('click', function () {
     <!-- Open Graph: image -->
     <meta property="og:image" content="https://sulaiman.com/assets/images/logo.webp" />
     <title>SULAIMAN SHO - New Project</title>
-    <link rel="icon" href="assets/images/logo.png">
-    $faLink
+    <link rel="icon" href="assets/images/logo.png" />
+    $script:faLink
+    $script:swiperCss
+    $script:fancyboxCss
+    <!-- flowbite Link -->
     <link href="https://cdn.jsdelivr.net/npm/flowbite@4.0.1/dist/flowbite.min.css" rel="stylesheet" />
-    <link rel="stylesheet" href="assets/css/style.css">
+    $script:flowbiteCss
+    <link rel="stylesheet" href="assets/css/style.css" />
 </head>
-
 <body class="bg-white dark:bg-gray-900 text-gray-900 dark:text-white transition-colors duration-200">
-    <div class="p-8">
-        <h3 class="mb-4 text-xl font-bold">Welcome This tool was created by SULAIMAN SHO - enjoy your new project</h3>
-        <button id="theme-toggle" type="button"
-            class="text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 rounded-lg text-sm p-2.5">
-            <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20"
-                xmlns="http://www.w3.org/2000/svg">
-                <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
-            </svg>
-            <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20"
-                xmlns="http://www.w3.org/2000/svg">
-                <path
-                    d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"
-                    fill-rule="evenodd" clip-rule="evenodd"></path>
-            </svg>
+   
+    <div class="p-8 text-center">
+
+        <h3 class="mb-4 text-xl font-bold"> Welcome This tool was created by SULAIMAN SHO - enjoy your new project </h3>
+
+        <button id="theme-toggle" type="button" class="text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 rounded-lg text-sm p-2.5">
+            <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"> <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path> </svg>
+            <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"> <path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path> </svg>
         </button>
+
     </div>
-    <!-- JavaScript Link -->
+
+
+    $script:swiperJs
+    $script:fancyboxJs
+    <!-- flowbite Link -->
     <script src="https://cdn.jsdelivr.net/npm/flowbite@4.0.1/dist/flowbite.min.js"></script>
+    $script:flowbiteJs
+    <!-- JavaScript Link -->
     <script src="assets/js/script.js"></script>
 </body>
-
 </html>
 "@
     Set-Content -Path ".\dist\index.html" -Value $indexHtmlContent -Encoding UTF8
-    # أضف الكود الجديد هنا: تحميل أداة GitSync لمشروع Tailwind
     if ($chkGitTool.Checked) {
         $lblStatus.Text = if ($script:isEnglish) { "Downloading GitSync Tool..." } else { "جاري تحميل أداة GitSync..." }
         $mainForm.Refresh()
         $url = "https://github.com/SULAIMAN-SHO/Git-Github-Push/releases/download/v1.0.0.2/GitSyns.exe"
         try {
-            # تحميل الملف من الرابط وحفظه في مجلد dist ليكون جاهزاً مع المشروع
             Invoke-WebRequest -Uri $url -OutFile ".\dist\GitSync.exe" -ErrorAction Stop | Out-Null
         }
         catch {
             [System.Windows.Forms.MessageBox]::Show("فشل تحميل أداة GitSync. تأكد من اتصال الإنترنت.", "Error", "OK", "Error")
         }
     }
-    # نهاية الكود الجديد
-    # محطة 5: اكتمال العملية
+
     $msg = if ($script:isEnglish) { "Tailwind Environment Ready!" } else { "بيئة Tailwind جاهزة الآن!" }
     Write-Log $msg
     $progressBar.Value = 100
     $mainForm.Refresh()
-    Start-Sleep -Seconds 1 # انتظار بسيط ليرى المستخدم اكتمال الشريط
+    Start-Sleep -Seconds 1 
     $successMsgTailwind = if ($script:isEnglish) { "SULAIMAN SHO | Tailwind environment is ready. Happy coding!" } else { "بيئة تالويند جاهزة الآن. برمجة ممتعة | SULAIMAN SHO" }
 
     Show-SuccessDialog $successMsgTailwind
@@ -1237,22 +1201,22 @@ themeToggleBtn.addEventListener('click', function () {
         Start-Process code -ArgumentList "." -WindowStyle Hidden
     }
 }
+
 $btnStart.Add_Click({
-        # التحقق من وجود Node.js
         if (-not (Test-NodeJS)) {
             Show-NodeJsDialog
             return
         }
-        $btnStart.Enabled = $false 
+        $btnStart.Enabled = $false
         $btnStart.Text = if ($script:isEnglish) { "Installing..." } else { "جاري التثبيت..." }
-        # إخفاء زر البدء وإظهار شريط التحميل
         $btnStart.Visible = $true
         $progressBar.Visible = $true
         $lblStatus.Visible = $true
         $txtLog.Visible = $true
         $msg = if ($script:isEnglish) { "Starting installation process..." } else { "بدء عملية التثبيت..." }
         Write-Log $msg
-        $mainForm.Refresh() # تحديث واجهة البرنامج فوراً
+        $mainForm.Refresh()
+        Prepare-Libraries
         if ($rdoScss.Checked) {
             Start-ScssSetup
         }
@@ -1261,11 +1225,8 @@ $btnStart.Add_Click({
         }
         $mainForm.Close()
     })
-
 $btnLangToggle.Add_Click({
-        # أضف الكود الجديد هنا (تغيير اتجاه النصوص فقط بدلاً من النافذة بأكملها)
         if ($script:isEnglish -eq $false) {
-            # استبدل محتوى زر تغيير اللغة بالكامل بهذا الكود ليتضمن النصوص الجديدة
             $script:isEnglish = $true
             $btnLangToggle.Text = "AR"
             $lblBodyTitle.Text = "Choose the environment you want to create:"
@@ -1274,22 +1235,27 @@ $btnLangToggle.Add_Click({
             $chkFontAwesome.Text = "Install Font Awesome (Icons Library)"
             $chkGitTool.Text = "Download GitSync Tool (for GitHub upload)"
             $btnStart.Text = "Install Workspace"
-        
-            # ترجمة الكلمات الجديدة للإنجليزية
             $lblLogTitle.Text = " System Log "
             $lblFooter.Text = "- Remember Allah -"
             $btnSelectFolder.Text = "Change Path"
             $toolTip.SetToolTip($btnCloseApp, "Close App")
             $toolTip.SetToolTip($btnMinimizeApp, "Minimize Window")
             $toolTip.SetToolTip($btnLangToggle, "Change Language")
-            # توجيه النصوص لليسار (للغة الإنجليزية)
+            $chkFontAwesome.Text = "Install Font Awesome (Icons)"
+            $chkFlowbite.Text = "Install Flowbite (UI Components)"
+            $chkSwiper.Text = "Install Swiper (Touch Slider)"
+            $chkFancybox.Text = "Install Fancybox (Popup Media)"
+            $chkGitTool.Text = "Download GitSync Tool"
             $lblBodyTitle.RightToLeft = "No"
             $pnlOptions.RightToLeft = "No"
             $chkFontAwesome.RightToLeft = "No"
+            $chkFlowbite.RightToLeft = "No"
+            $chkSwiper.RightToLeft = "No"
+            $chkFancybox.RightToLeft = "No"
             $chkGitTool.RightToLeft = "No"
             $lblLogTitle.RightToLeft = "No"
-            # أضف الكود الجديد هنا (لجعل محاذاة عنوان السجل لليسار في الإنجليزية)
             $lblLogTitle.TextAlign = "MiddleLeft"
+
         }
         else {
             $script:isEnglish = $false
@@ -1300,21 +1266,25 @@ $btnLangToggle.Add_Click({
             $chkFontAwesome.Text = "تثبيت مكتبة Font Awesome (للأيقونات)"
             $chkGitTool.Text = "تحميل أداة GitSync (لرفع المشروع على Github)"
             $btnStart.Text = "تثبيت بيئة العمل"
-        
-            # إعادة الكلمات الجديدة للعربية (كما كتبتها أنت)
             $lblLogTitle.Text = "LOG سجل العمليات"
             $lblFooter.Text = "- اذكر الله يذكرك -"
             $btnSelectFolder.Text = "تغيير المجلد"
             $toolTip.SetToolTip($btnCloseApp, "إغلاق البرنامج")
             $toolTip.SetToolTip($btnMinimizeApp, "تصغير النافذة")
             $toolTip.SetToolTip($btnLangToggle, "تغيير لغة الواجهة")
-            # توجيه النصوص لليمين (للغة العربية)
+            $chkFontAwesome.Text = "تثبيت مكتبة Font Awesome (للأيقونات)"
+            $chkFlowbite.Text = "تثبيت مكتبة Flowbite (مكونات جاهزة)"
+            $chkSwiper.Text = "تثبيت مكتبة Swiper (للسلايدر المنزلق)"
+            $chkFancybox.Text = "تثبيت مكتبة Fancybox (لعرض الصور منبثقة)"
+            $chkGitTool.Text = "تحميل أداة GitSync (لرفع المشروع على Github)"
             $lblBodyTitle.RightToLeft = "Yes"
             $pnlOptions.RightToLeft = "Yes"
             $chkFontAwesome.RightToLeft = "Yes"
+            $chkFlowbite.RightToLeft = "Yes"
+            $chkSwiper.RightToLeft = "Yes"
+            $chkFancybox.RightToLeft = "Yes"
             $chkGitTool.RightToLeft = "Yes"
             $lblLogTitle.RightToLeft = "No"
-            # أضف الكود الجديد هنا (لإعادة محاذاة عنوان السجل لليمين في العربية)
             $lblLogTitle.TextAlign = "MiddleRight"
         }
         $mainForm.Refresh()
